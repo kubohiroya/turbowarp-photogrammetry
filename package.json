@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-photogrammetry",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "WebGPUによる逐次3D再構成 for TurboWarp (initial scaffold; algorithms not implemented).",
   "author": {
     "name": "Hiroya Kubo",

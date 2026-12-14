@@ -12,58 +12,58 @@ Currently provides only the template's `hello [NAME]` smoke-test block, a Vite b
 
 ## Planned implementation
 
-See [the Japanese implementation proposal](README.ja.md) for responsibilities, dependencies, acceptance criteria and rollback. The proposal is also copied below so this entrypoint records the intended work.
+Responsibilities, dependencies, acceptance criteria and rollback are described below, and the same proposal is in [README.ja.md](README.ja.md).
 
-### 目的
+### Purpose
 
-WebGPUによる逐次3D再構成を提供するTurboWarp拡張として開発する。
+Develop a TurboWarp extension that provides incremental 3D reconstruction with WebGPU.
 
-### 実装予定
+### Planned work
 
-- 校正済みステレオ画像を平行化し、信頼度付き深度を推定する。
-- 推定姿勢を使って深度を逐次融合し、密な点群・局所メッシュを更新する。
-- キーフレーム・メモリ上限・更新周期を管理し、保存・書き出しを提供する。
+- Rectify calibrated stereo images and estimate depth with confidence.
+- Fuse depth incrementally using the estimated pose, and update a dense point cloud and local mesh.
+- Manage keyframes, the memory cap and the update interval, and provide saving and export.
 
-### パッケージ間の関係
+### Relationships between packages
 
-- camera-source: 校正済み画像と撮影設定。
-- time-space-sync: 時刻対応とrig配置。
-- visual-tracking: 移動中の姿勢と疎な地図。
-- photogrammetry-app: 移動撮影・品質案内・保存操作。aframe: 描画と投影設定の適用。
+- camera-source: calibrated images and capture settings.
+- time-space-sync: time correspondence and rig placement.
+- visual-tracking: the pose of a moving rig and the sparse map.
+- photogrammetry-app: moving capture, quality guidance and save operations. aframe: rendering and applying the projection settings.
 
-### 設計上の条件
+### Design constraints
 
-最初は静止対象と固定ステレオrigを対象にする。COLMAP/OpenMVS全体の移植ではなく、WebGPUの深度・融合とWASMの幾何計算を組み合わせる。単眼、ループ補正後の再融合、全体最適化と高品質テクスチャは後続段階。
+Start with a stationary subject and a fixed stereo rig. This is not a port of all of COLMAP/OpenMVS; it combines WebGPU depth estimation and fusion with WASM geometry computation. Monocular input, refusion after loop closure, global optimization and high-quality texturing are later stages.
 
-### 段階導入・受け入れ基準
+### Staged rollout and acceptance criteria
 
-1. 既存実装の所在・APIと校正形式を確認し、関連GitHub Issueでスコープを確定する。
-2. 互換性を保った最小経路を実装する。新経路のフィーチャーフラグは既定OFFとし、導入時に設定場所を定義する。
-3. 保存画像のオフライン再構成を比較基準に、深度誤差・形状誤差・処理遅延・長時間のメモリ使用量を測定する。追跡30Hz、形状更新5–10Hzは実機測定前の仮目標であり保証値ではない。
-4. 単体検証に加えて実カメラによる統合検証を記録する。
+1. Confirm where the existing implementation lives, its API and the calibration format, and settle the scope in the related GitHub Issue.
+2. Implement a minimal path that stays compatible. The feature flag for the new path defaults to OFF, and the place where it is set is defined when it is introduced.
+3. Using offline reconstruction of saved images as the baseline, measure depth error, shape error, processing latency and memory use over a long run. Tracking at 30 Hz and shape updates at 5-10 Hz are provisional targets before measurement on real devices, not guaranteed values.
+4. Record integration verification with a real camera in addition to unit verification.
 
-### ロールバック
+### Rollback
 
-抽出元の旧経路を移行中は保持し、フラグOFFで切り戻す。保存済み校正形式の互換読取りを保持する。初期雛形にはアルゴリズムもフラグもまだ存在しない。
+Keep the old path that the code was extracted from during the migration, and switch back by turning the flag OFF. Keep compatible reading of the saved calibration format. The initial scaffold has neither an algorithm nor a flag yet.
 
-### タスク管理
+### Task management
 
-この文書はローカルの提案草案。実装着手前に本リポジトリのGitHub Issuesへ依存・DoD・チェックリスト・start/done/blockedログを記録する。Issueの作成・投稿は今回の初期配置には含まない。
+This document is a local draft proposal. Before implementation starts, record dependencies, the definition of done, a checklist and start/done/blocked logs in this repository's GitHub Issues. Creating or posting Issues is not part of this initial placement.
 
 ## Planned architecture
 
 ```mermaid
 flowchart TD
-    Camera["camera-source: 画像・内部校正"] --> Sync["time-space-sync: 時刻・配置"]
-    Camera --> Tracking["visual-tracking: 姿勢・疎な地図"]
+    Camera["camera-source: images, intrinsic calibration"] --> Sync["time-space-sync: time, placement"]
+    Camera --> Tracking["visual-tracking: pose, sparse map"]
     Sync --> Tracking
-    Tracking --> AR["AR: セッション・アンカー"]
-    Tracking --> Reconstruction["photogrammetry: 深度・形状"]
+    Tracking --> AR["AR: session, anchors"]
+    Tracking --> Reconstruction["photogrammetry: depth, shape"]
     Camera --> Reconstruction
     Sync --> Reconstruction
-    Camera --> Motion["realtime-motion-capture: 身体姿勢"]
+    Camera --> Motion["realtime-motion-capture: body pose"]
     Sync --> Motion
-    AR --> Rendering["aframe: 描画"]
+    AR --> Rendering["aframe: rendering"]
     Reconstruction --> Rendering
     Motion --> Rendering
 ```

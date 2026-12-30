@@ -3,6 +3,9 @@
 // Description: Initial scaffold for photogrammetry.
 // By: Hiroya Kubo
 // License: MPL-2.0
+// Version: 0.6.2
+// Package: @kubohiroya/turbowarp-photogrammetry
+// Repository: https://github.com/kubohiroya/turbowarp-photogrammetry
 
 (function (Scratch) {
   'use strict';
